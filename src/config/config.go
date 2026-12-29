@@ -21,15 +21,15 @@ const CONTROLLER_PASSWORD = "ilovesettlers"
 const Patchlevel = 11757
 //const Patchlevel = 9212
 
-const VersionMaj = 0;
-const VersionMin = 3;
-const Year = "2022 - 2025"
+const VersionMaj = 1;
+const VersionMin = 0;
+const Year = "2022 - 2027"
 
 const MOTD = `Welcome to The Settlers II: 10th anniversary! 
 --- you are logged in as %s --- 
 
 S2 online lobby by zocker_160, cocomed and pnxr
-v%d.%d-alpha %s
+v%d.%d %s
 
 Join our Discord: https://discord.gg/UAXH3VS9Qy`
 
