@@ -2,7 +2,7 @@
 services:
   s2lobby:
     build:
-      dockerfile: docker/Dockerfile
+      dockerfile: Dockerfile
       context: ..
     container_name: s2-lobby
     environment:

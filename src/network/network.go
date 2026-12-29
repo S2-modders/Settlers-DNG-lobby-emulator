@@ -330,7 +330,7 @@ func handleRequestCreateAccount(conn *net.TCPConn, r io.Reader) {
 	* 0x1A: CD key invalid
 	* 0x29: user already exists
 	* 0x3E: wrong version
-	*/
+	 */
 
 	if pack.Patchlevel != config.Patchlevel {
 		sendResult(conn, 0x3E, "wrong patchlevel", pack.TicketId)
@@ -560,11 +560,11 @@ func handleAddGameServer(conn *net.TCPConn, r io.Reader) {
 	}
 
 	/*
-	RESULT codes:
-	- 0x00: OK
-	- 0x02 or 0x83: GameServer already exists
-	- 0x85 or 0x86: Backconnect failed
-	- anything else: "internal error"
+		RESULT codes:
+		- 0x00: OK
+		- 0x02 or 0x83: GameServer already exists
+		- 0x85 or 0x86: Backconnect failed
+		- anything else: "internal error"
 	*/
 
 	user, ok := lobby.GetUser(conn)
@@ -579,14 +579,14 @@ func handleAddGameServer(conn *net.TCPConn, r io.Reader) {
 	//time.Sleep(10 * time.Second)
 
 	/*
-	pack.Port error codes (we misuse this field for error codes)
+		pack.Port error codes (we misuse this field for error codes)
 
-	501: network bridge failed
-	502: bridge disabled and direct connect not possible
+		501: network bridge failed
+		502: bridge disabled and direct connect not possible
 	*/
 
 	ip := net.IPv4(127, 0, 0, 1)
-	switch (pack.Port) {
+	switch pack.Port {
 	case 501:
 		log.Errorln("Client error: network bridge failed")
 		sendResult(conn, 0x85, "network bridge connection failed", pack.TicketId)
@@ -604,8 +604,6 @@ func handleAddGameServer(conn *net.TCPConn, r io.Reader) {
 		// Public IP of Bridge Server
 		ip = conn.LocalAddr().(*net.TCPAddr).IP
 	}
-
-	//maptest := strings.ReplaceAll(pack.Map, "gb_11757", "de_9212")
 
 	server := &lobby.Server{
 		Name:          pack.Name,
@@ -638,8 +636,6 @@ func handleAddGameServer(conn *net.TCPConn, r io.Reader) {
 }
 
 func createGameServerData(server *lobby.Server, ticketId uint32) *packages.GameServerData {
-	// FIXME there is an issue with server entries being listed under "other versions"
-
 	p := packages.NewGameServerData()
 	p.ServerId = server.Id
 	p.Name = server.Name
@@ -662,26 +658,26 @@ func createGameServerData(server *lobby.Server, ticketId uint32) *packages.GameS
 	p.TicketId = ticketId
 
 	/*
-	p := packages.NewGameServerData()
-	p.ServerId = server.Id
-	p.Name = "Hans Wurst"
-	p.OwnerId = server.OwnerId
-	p.Description = "LMFAO"
-	p.IP = server.IP
-	p.Port = server.Port
-	p.ServerType = server.ServerType
-	p.LobbyId = server.LobbyId
-	p.Version = "69420"
-	p.MaxPlayers = server.MaxPlayers
-	p.CurrPlayers = uint8(server.GetPlayerCount())
-	p.AiPlayers = server.AiPlayers
-	p.Level = server.Level
-	p.GameMode = server.GameMode
-	p.Hardcore = server.Hardcore
-	p.Map = "MP_2P_Storm_Coast\vgb_69420"
-	p.Running = server.Running
-	p.Data = []byte("9876543210")
-	p.TicketId = ticketId
+		p := packages.NewGameServerData()
+		p.ServerId = server.Id
+		p.Name = "Hans Wurst"
+		p.OwnerId = server.OwnerId
+		p.Description = "LMFAO"
+		p.IP = server.IP
+		p.Port = server.Port
+		p.ServerType = server.ServerType
+		p.LobbyId = server.LobbyId
+		p.Version = "69420"
+		p.MaxPlayers = server.MaxPlayers
+		p.CurrPlayers = uint8(server.GetPlayerCount())
+		p.AiPlayers = server.AiPlayers
+		p.Level = server.Level
+		p.GameMode = server.GameMode
+		p.Hardcore = server.Hardcore
+		p.Map = "MP_2P_Storm_Coast\vgb_69420"
+		p.Running = server.Running
+		p.Data = []byte("9876543210")
+		p.TicketId = ticketId
 	*/
 
 	return p
@@ -837,9 +833,9 @@ func handleLeaveServer(conn *net.TCPConn, r io.Reader) {
 	}
 
 	/*
-	for some reason the game is also checking 0x84 and 0x89:
+		for some reason the game is also checking 0x84 and 0x89:
 
-	if (((param_1 != '\0') && (param_1 != 0x84)) && (param_1 != 0x89))
+		if (((param_1 != '\0') && (param_1 != 0x84)) && (param_1 != 0x89))
 	*/
 
 	if user.JoinedServer != nil {
