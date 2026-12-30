@@ -18,9 +18,9 @@ type Account struct {
 	//Patchlevel int
 
 	Connection *net.TCPConn
-	Uid uint32
+	Uid        uint32
 
-	ObsUserLogin bool
+	ObsUserLogin  bool
 	ObsGlobalChat bool
 	ObsServerList bool
 
@@ -59,30 +59,31 @@ func GetAllUsers() map[*net.TCPConn]*Account {
 }
 
 type Server struct {
-	Name string
-	OwnerId uint32
-	Description string
-	IP string
-	Port uint32
-	ServerType uint8
-	LobbyId uint32
-	Version string
-	MaxPlayers uint8
-	AiPlayers uint8
-	Level uint8
-	GameMode uint8
-	Hardcore bool
-	Map string
+	Name          string
+	OwnerId       uint32
+	Description   string
+	IP            string
+	Port          uint32
+	ServerType    uint8
+	LobbyId       uint32
+	Version       string
+	MaxPlayers    uint8
+	AiPlayers     uint8
+	Level         uint8
+	GameMode      uint8
+	Hardcore      bool
+	Map           string
 	AutomaticJoin bool
-	Running bool
-	Data []byte
+	Running       bool
+	Data          []byte
 
 	PropertyMask uint32 // not sure what this is for
 
-	Id uint32
-	players []*net.TCPConn
+	Id          uint32
+	players     []*net.TCPConn
 	playersLock sync.Mutex
 }
+
 func (s *Server) AddPlayer(conn *net.TCPConn) {
 	s.playersLock.Lock()
 	s.players = append(s.players, conn)
@@ -109,9 +110,8 @@ func (s *Server) GetPlayers() []*net.TCPConn {
 	return s.players
 }
 func (s *Server) IsFull() bool {
-	return s.GetPlayerCount() + int(s.AiPlayers) >= int(s.MaxPlayers)
+	return s.GetPlayerCount()+int(s.AiPlayers) >= int(s.MaxPlayers)
 }
-
 
 var servers = make(map[*net.TCPConn]*Server)
 var serverIdCounter atomic.Uint32
@@ -156,6 +156,22 @@ func GetAllServers() map[*net.TCPConn]*Server {
 	return servers
 }
 
+/* Helper functions */
+
+type ServerStats struct {
+	NumUsers int
+	LastUID  int
+	NumRooms int
+}
+
+func GetServerStats() *ServerStats {
+	return &ServerStats{
+		NumUsers: len(users),
+		LastUID:  int(userIdCounter.Load()),
+		NumRooms: len(servers),
+	}
+}
+
 /* Lobby main loops */
 
 func InitLobby() {
@@ -167,10 +183,12 @@ func InitLobby() {
 func statsPrinter() {
 	for {
 		time.Sleep(10 * time.Second)
+
+		stats := GetServerStats()
 		log.Infoln(
-			"Connected users:", len(users),
-			"Last UID:", userIdCounter.Load(),
-			"Created rooms:", len(servers),
+			"Connected users:", stats.NumUsers,
+			"Last UID:", stats.LastUID,
+			"Created rooms:", stats.NumRooms,
 		)
 	}
 }

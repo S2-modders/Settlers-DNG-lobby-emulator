@@ -24,11 +24,11 @@ func main() {
 		return
 	}
 
-	netbridge.InitBridgeController()
+	netbridge.InitApiController()
 	lobby.InitLobby()
 
 	addr := net.TCPAddr{
-		IP: net.IPv4zero,
+		IP:   net.IPv4zero,
 		Port: config.SERVER_PORT,
 	}
 

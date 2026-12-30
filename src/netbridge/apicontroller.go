@@ -8,13 +8,13 @@ import (
 	"os/exec"
 	"s2dnglobby/config"
 	"s2dnglobby/library"
+	"s2dnglobby/lobby"
 	"strconv"
 	"sync"
 	"time"
 )
 
 var log = library.GetLogger("BridgeController")
-
 
 var portLock sync.Mutex
 
@@ -33,7 +33,7 @@ func requestAvailablePort(port int) (bool, error) {
 
 	ss.Start()
 	grep.Start()
-	
+
 	res, err := wc.Output()
 	if err != nil {
 		return false, err
@@ -64,14 +64,13 @@ func getNextAvailablePort() (int, error) {
 func checkPortForward(ip string, port int) bool {
 	addr := net.JoinHostPort(ip, strconv.Itoa(port))
 
-	conn, err := net.DialTimeout("tcp", addr, 2 * time.Second)
+	conn, err := net.DialTimeout("tcp", addr, 2*time.Second)
 	if err != nil {
 		return false
 	}
 	conn.Close()
 	return true
 }
-
 
 func handleForwardCheck(w http.ResponseWriter, r *http.Request) {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
@@ -120,14 +119,17 @@ func handleBridgePort(w http.ResponseWriter, r *http.Request) {
 
 func handleCredReq(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-
 	encoder := json.NewEncoder(w)
-	data := config.GetControllerData()
-	encoder.Encode(data)
+	encoder.Encode(config.GetControllerData())
 }
 
+func handleGetServerStats(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	encoder := json.NewEncoder(w)
+	encoder.Encode(lobby.GetServerStats())
+}
 
-func InitBridgeController() {
+func InitApiController() {
 	// check if port forward is working
 	http.HandleFunc("/port/check", handleForwardCheck)
 
@@ -136,13 +138,15 @@ func InitBridgeController() {
 
 	// request SSH port for bridge connector
 	//http.HandleFunc("/port/controller", handleControllerPort)
-	
+
 	// request SSH credentials for login
 	http.HandleFunc("/bridge/get", handleCredReq)
 
+	// request server stats
+	http.HandleFunc("/stats/get", handleGetServerStats)
 
 	go http.ListenAndServe(fmt.Sprintf(":%d", config.API_PORT), nil)
 	log.Infoln("API listening on port", config.API_PORT)
 
-	// maybe TODO custom bridge server
+	// TODO custom bridge server (maybe?)
 }
