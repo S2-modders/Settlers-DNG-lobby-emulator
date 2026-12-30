@@ -418,6 +418,10 @@ func handleRegObsGlobalChat(conn *net.TCPConn, r io.Reader) {
 	sendResult(conn, 0, "", pack.TicketId)
 
 	log.Infoln("User", user.Name, "registered to global chat")
+
+	for _, m := range lobby.GetAllMessages() {
+		sendChatMessage(conn, m.Message, m.Uid)
+	}
 }
 
 func handleRegObsServerList(conn *net.TCPConn, r io.Reader) {
@@ -539,6 +543,8 @@ func handleChatMessage(conn *net.TCPConn, r io.Reader) {
 		log.Errorln("Failed to fetch user")
 		return
 	}
+
+	lobby.AddMessage(user.Uid, pack.Txt)
 
 	for c, a := range lobby.GetAllUsers() {
 		if a.ObsGlobalChat {

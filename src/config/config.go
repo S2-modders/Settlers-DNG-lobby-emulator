@@ -9,20 +9,26 @@ const DEBUGGING = true
 
 const DefaultPort = 5479
 const SERVER_PORT = 6800 // port of the lobby server
-const API_PORT = 6801 // port of the HTTP API of lobby server
+const API_PORT = 6801    // port of the HTTP API of lobby server
 
 const PORT_START = 10_000
-const PORT_END   = 11_000
+const PORT_END = 11_000
+
+// number of messages the server stores
+const CHATHISTORY_LENGTH = 256
+
+// in hours: messages older than this get cleaned from memory
+const CHATHISTORY_AGE = 24
 
 const CONTROLLER_PORT = 2222
 const CONTROLLER_USERNAME = "siedler"
 const CONTROLLER_PASSWORD = "ilovesettlers"
 
+// const Patchlevel = 9212
 const Patchlevel = 11757
-//const Patchlevel = 9212
 
-const VersionMaj = 1;
-const VersionMin = 0;
+const VersionMaj = 1
+const VersionMin = 0
 const Year = "2022 - 2027"
 
 const MOTD = `Welcome to The Settlers II: 10th anniversary! 
@@ -40,13 +46,11 @@ func GetMOTD(name string) string {
 		MOTD, name, VersionMaj, VersionMin, Year)
 }
 
-
 type ControllerData struct {
-	Port int
+	Port     int
 	Username string
 	Password string
 }
-
 
 func GetControllerData() *ControllerData {
 	username, ok := os.LookupEnv("CONTROLLER_USERNAME")
@@ -60,7 +64,7 @@ func GetControllerData() *ControllerData {
 	}
 
 	return &ControllerData{
-		Port: CONTROLLER_PORT,
+		Port:     CONTROLLER_PORT,
 		Username: username,
 		Password: password,
 	}
