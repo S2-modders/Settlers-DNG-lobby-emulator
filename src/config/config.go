@@ -24,8 +24,13 @@ const CONTROLLER_PORT = 2222
 const CONTROLLER_USERNAME = "siedler"
 const CONTROLLER_PASSWORD = "ilovesettlers"
 
-// const Patchlevel = 9212
-const Patchlevel = 11757
+// old unpatched version: 9212
+// GOG: 11757
+// Wikings: 11758
+// we use this field to place our own patchlevel to make sure
+// we only have ppl connecting that use our community patch
+// compatible with this server
+const Patchlevel = 11800
 
 const VersionMaj = 1
 const VersionMin = 0

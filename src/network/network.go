@@ -367,7 +367,7 @@ func handleRequestLogin(conn *net.TCPConn, r io.Reader) {
 	 */
 
 	if pack.Patchlevel != config.Patchlevel {
-		sendResult(conn, 0x3E, "Patchlevel does not match", pack.TicketId)
+		sendResult(conn, 0x3E, "Outdated version! Patchlevel does not match.", pack.TicketId)
 		return
 	}
 
